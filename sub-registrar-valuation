@@ -1,0 +1,1542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Ravi Enterprises - Sub-Registrar Valuation Calculator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #e5e7eb;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 20px 10px;
+      color: #111827;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      user-select: none;
+    }
+
+    input,
+    select,
+    textarea {
+      -webkit-user-select: text !important;
+      -moz-user-select: text !important;
+      user-select: text !important;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 1100px;
+      background: #f9fafb;
+      border-radius: 14px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+      border: 1px solid #d1d5db;
+      overflow: hidden;
+    }
+
+    .top-bar {
+      background: linear-gradient(135deg, #1d4ed8, #0f172a);
+      color: #e5e7eb;
+      padding: 10px 18px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .top-brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .top-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    .top-sub {
+      font-size: 0.8rem;
+      color: #c7d2fe;
+    }
+
+    .top-loc {
+      font-size: 0.75rem;
+      color: #9ca3af;
+    }
+
+    .top-chip {
+      font-size: 0.72rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(191, 219, 254, 0.9);
+      background: rgba(15, 23, 42, 0.3);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .top-chip span {
+      font-size: 0.9rem;
+    }
+
+    .main {
+      padding: 14px 16px 16px;
+    }
+
+    .main-header {
+      margin-bottom: 8px;
+      border-bottom: 1px solid #e5e7eb;
+      padding-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: flex-end;
+    }
+
+    .main-header h1 {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .main-header p {
+      font-size: 0.78rem;
+      color: #6b7280;
+      margin-top: 2px;
+    }
+
+    .mode-pill {
+      font-size: 0.7rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid #a78bfa;
+      background: #eef2ff;
+      color: #4f46e5;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mode-pill span {
+      font-size: 0.9rem;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 10px;
+      border: 1px solid #e5e7eb;
+      padding: 10px 10px 9px;
+    }
+
+    .card-header {
+      margin-bottom: 8px;
+    }
+
+    .card-title {
+      font-size: 0.92rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #111827;
+    }
+
+    .card-title-badge {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: #2563eb;
+      color: #eff6ff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+    }
+
+    .card-sub {
+      font-size: 0.74rem;
+      color: #6b7280;
+      margin-top: 2px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 8px 10px;
+      margin-top: 4px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    label {
+      font-size: 0.76rem;
+      font-weight: 500;
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      color: #111827;
+    }
+
+    .label-sub {
+      font-size: 0.68rem;
+      color: #9ca3af;
+      font-weight: 400;
+    }
+
+    select,
+    input[type="number"] {
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      padding: 7px 8px;
+      font-size: 0.82rem;
+      background: #f9fafb;
+      outline: none;
+      transition: border-color 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    select:focus,
+    input[type="number"]:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.25);
+      background: #ffffff;
+    }
+
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    .hint-bar {
+      margin-top: 8px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: #eff6ff;
+      border: 1px dashed #bfdbfe;
+      font-size: 0.74rem;
+      color: #1d4ed8;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .hint-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 7px rgba(22, 163, 74, 0.7);
+    }
+
+    .actions {
+      margin-top: 10px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border-radius: 999px;
+      border: none;
+      padding: 7px 14px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #16a34a, #22c55e);
+      color: #052e16;
+      box-shadow: 0 6px 15px rgba(34, 197, 94, 0.6);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 9px 18px rgba(34, 197, 94, 0.7);
+    }
+
+    .btn-secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    .btn-secondary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 15px rgba(148, 163, 184, 0.5);
+    }
+
+    .btn-soft {
+      background: #eef2ff;
+      color: #4338ca;
+      border: 1px solid #c7d2fe;
+    }
+
+    .btn-soft:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 15px rgba(129, 140, 248, 0.5);
+    }
+
+    .btn-icon {
+      font-size: 0.9rem;
+    }
+
+    .result-card {
+      display: none;
+    }
+    .result-card.visible {
+      display: block;
+    }
+
+    .total-box {
+      border-radius: 8px;
+      border: 1px solid #bbf7d0;
+      background: #ecfdf3;
+      padding: 7px 8px;
+    }
+
+    .total-label {
+      font-size: 0.78rem;
+      color: #166534;
+    }
+
+    .total-value {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #166534;
+      margin-top: 2px;
+    }
+
+    .total-value span.currency {
+      font-size: 0.9rem;
+      margin-right: 2px;
+    }
+
+    .result-summary {
+      font-size: 0.72rem;
+      color: #4b5563;
+      margin-top: 3px;
+    }
+
+    .result-summary strong {
+      color: #111827;
+    }
+
+    .result-consideration {
+      font-size: 0.72rem;
+      color: #4b5563;
+      margin-top: 3px;
+    }
+
+    .result-date {
+      font-size: 0.7rem;
+      color: #6b7280;
+      margin-top: 3px;
+    }
+
+    .breakup-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 6px;
+      font-size: 0.76rem;
+    }
+
+    .breakup-table th,
+    .breakup-table td {
+      padding: 5px 6px;
+      border-bottom: 1px solid #e5e7eb;
+      text-align: left;
+    }
+
+    .breakup-table th {
+      background: #f3f4f6;
+      font-weight: 600;
+      color: #374151;
+    }
+
+    .breakup-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .text-right {
+      text-align: right;
+    }
+
+    .mini-cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 5px;
+      margin-top: 6px;
+    }
+
+    .mini-card {
+      border-radius: 6px;
+      border: 1px solid #e5e7eb;
+      background: #f9fafb;
+      padding: 5px 6px;
+      font-size: 0.7rem;
+    }
+
+    .mini-label {
+      color: #6b7280;
+    }
+
+    .mini-value {
+      margin-top: 1px;
+      font-weight: 600;
+      color: #111827;
+    }
+
+    .note {
+      margin-top: 8px;
+      font-size: 0.68rem;
+      color: #6b7280;
+      line-height: 1.35;
+    }
+
+    .note strong {
+      color: #111827;
+    }
+
+    footer {
+      margin-top: 10px;
+      border-top: 1px dashed #e5e7eb;
+      padding-top: 4px;
+      font-size: 0.68rem;
+      color: #9ca3af;
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .print-letterhead {
+      display: none;
+      text-align: center;
+      margin: 10px 0 12px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #111827;
+    }
+
+    .print-letterhead .lh-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+    }
+
+    .print-letterhead .lh-sub {
+      font-size: 0.82rem;
+      margin-top: 2px;
+    }
+
+    .print-letterhead .lh-contact {
+      font-size: 0.8rem;
+      margin-top: 2px;
+    }
+
+    .print-letterhead .lh-tag {
+      font-size: 0.75rem;
+      margin-top: 3px;
+      color: #4b5563;
+    }
+
+    /* Rules modal */
+    .rules-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+    }
+    .rules-overlay.visible {
+      display: flex;
+    }
+    .rules-modal {
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.45);
+      max-width: 850px;
+      width: 95%;
+      max-height: 80vh;
+      padding: 14px 16px 16px;
+      overflow: auto;
+      font-size: 0.78rem;
+    }
+    .rules-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid #e5e7eb;
+      padding-bottom: 6px;
+    }
+    .rules-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #111827;
+    }
+    .rules-sub {
+      font-size: 0.7rem;
+      color: #6b7280;
+      margin-top: 2px;
+    }
+    .rules-close {
+      background: #fee2e2;
+      color: #b91c1c;
+      border-radius: 999px;
+      border: 1px solid #fecaca;
+      padding: 4px 9px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .rules-close:hover {
+      background: #fecaca;
+    }
+    .rules-section-title {
+      margin-top: 8px;
+      margin-bottom: 4px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #111827;
+    }
+    .rules-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 8px;
+      font-size: 0.74rem;
+    }
+    .rules-table th,
+    .rules-table td {
+      padding: 4px 6px;
+      border-bottom: 1px solid #e5e7eb;
+      text-align: left;
+      vertical-align: top;
+    }
+    .rules-table th {
+      background: #f3f4f6;
+      font-weight: 600;
+      color: #374151;
+    }
+    .rules-note {
+      font-size: 0.68rem;
+      color: #6b7280;
+      margin-top: 4px;
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 10px 6px;
+      }
+      .top-bar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .actions {
+        justify-content: stretch;
+      }
+      .actions button {
+        flex: 1;
+        justify-content: center;
+      }
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+      .shell {
+        max-width: 100%;
+        box-shadow: none;
+        border: none;
+      }
+      .top-bar {
+        display: none;
+      }
+      footer {
+        display: none;
+      }
+      .layout > section:first-child {
+        display: none;
+      }
+      .actions {
+        display: none;
+      }
+      .print-letterhead {
+        display: block;
+      }
+      .rules-overlay {
+        display: none !important;
+      }
+      .main {
+        padding: 10px 18px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="top-bar">
+      <div class="top-brand">
+        <div class="top-title">Ravi Enterprises</div>
+        <div class="top-sub">Sub-Registrar Valuation & Fee Calculator</div>
+        <div class="top-loc">Heggadadevanakote, Mysuru</div>
+      </div>
+      <div class="top-chip">
+        <span>🧾</span> Internal Use • Offline Calculator
+      </div>
+    </header>
+
+    <main class="main">
+      <div class="print-letterhead">
+        <div class="lh-title">Ravi Enterprises</div>
+        <div class="lh-sub">Heggadadevanakote, Mysuru</div>
+        <div class="lh-contact">Mob: 9449497713</div>
+        <div class="lh-tag">Sub-Registrar Valuation &amp; Fee Slip</div>
+      </div>
+
+      <div class="main-header">
+        <div>
+          <h1>Valuation & Stamp Duty Calculator / ಶುಲ್ಕ ಲೆಕ್ಕಾಚಾರ</h1>
+          <p>Choose deed, enter amount / heads / pages and get full fee breakup.</p>
+        </div>
+        <div class="mode-pill">
+          <span>✨</span> Clean Pro Design
+        </div>
+      </div>
+
+      <div class="layout">
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <div class="card-title-badge">1</div>
+              Document Details / ದಾಖಲಾತಿ ಮಾಹಿತಿ
+            </div>
+            <div class="card-sub">
+              Deed type, category, valuation / parties, pages & RTCs.
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="docType">
+                Document Type / Deed
+                <span class="label-sub">ದಾಖಲೆ ಪ್ರಕಾರ</span>
+              </label>
+              <select id="docType">
+                <option value="Sale Deed">1. Sale Deed</option>
+                <option value="Deposit of Title Deed (DTD)">2. Deposit of Title Deed (DTD)</option>
+                <option value="Mortgage Deed">3. Mortgage Deed</option>
+                <option value="Gift Deed">4. Gift Deed</option>
+                <option value="Partition Deed">5. Partition Deed</option>
+                <option value="Release Deed">6. Release Deed</option>
+              </select>
+            </div>
+
+            <div class="form-group" id="subTypeGroup">
+              <label for="subType">
+                Property Category
+                <span class="label-sub">ಜಮೀನು / ಆಸ್ತಿ ಪ್ರಕಾರ</span>
+              </label>
+              <select id="subType"></select>
+            </div>
+
+            <div class="form-group" id="amountGroup">
+              <label for="amount" id="amountLabel">
+                Amount / Valuation (₹)
+                <span class="label-sub">ಮಾರಾಟ / ಸಾಲ / ಮೌಲ್ಯ</span>
+              </label>
+              <input
+                type="number"
+                id="amount"
+                min="0"
+                step="0.01"
+                placeholder="Enter value in rupees"
+              />
+            </div>
+
+            <div class="form-group" id="boundaryGroup">
+              <label for="boundaryType">
+                Boundary / Road Details
+                <span class="label-sub">Valuation weightage</span>
+              </label>
+              <select id="boundaryType">
+                <option value="none">Normal – No extra on valuation</option>
+                <option value="1side">1-sided road (Agri only) – +25%</option>
+                <option value="2side">2-sided road (Town) – +10%</option>
+                <option value="nh">National Highway boundary – +50%</option>
+              </select>
+            </div>
+
+            <div class="form-group" id="partyGroup">
+              <label for="partyCount" id="partyLabel">
+                No. of Parties / Heads
+                <span class="label-sub">ವ್ಯಕ್ತಿಗಳ ಸಂಖ್ಯೆ</span>
+              </label>
+              <input type="number" id="partyCount" min="1" value="1" />
+            </div>
+
+            <div class="form-group">
+              <label for="pages">
+                No. of Pages
+                <span class="label-sub"> ಪುಟಗಳ ಸಂಖ್ಯೆ (₹50)</span>
+              </label>
+              <input type="number" id="pages" min="1" value="1" />
+            </div>
+
+            <div class="form-group">
+              <label for="rtcs">
+                No. of RTCs / Mutation Entries
+                <span class="label-sub">RTC/MR ಗಳ ಸಂಖ್ಯೆ (₹35)</span>
+              </label>
+              <input type="number" id="rtcs" min="0" value="0" />
+            </div>
+          </div>
+
+          <div class="hint-bar">
+            <div class="hint-dot"></div>
+            <div id="rateText">
+              Selected: <strong>Sale Deed</strong> – Agri/RDPR: Stamp 5.15% + Cess 0.5% + Fees 2%; Town:
+              Stamp 5.10% + Cess 0.5% + Fees 2%; Scanning ₹50/page, Mutation ₹35/RTC; Road / NH extra on
+              valuation as per rules.
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="btn-secondary" type="button" id="btnRules">
+              <span class="btn-icon">📋</span> Rules / Rate Chart
+            </button>
+            <button class="btn-soft" type="button" id="btnPrint">
+              <span class="btn-icon">🖨️</span> Print Slip
+            </button>
+            <button class="btn-secondary" type="button" id="btnClear">
+              <span class="btn-icon">♻️</span> Clear
+            </button>
+            <button class="btn-primary" type="button" id="btnCalculate">
+              <span class="btn-icon">🧮</span> Calculate
+            </button>
+          </div>
+        </section>
+
+        <section class="card result-card" id="resultCard">
+          <div class="card-header">
+            <div class="card-title">
+              <div class="card-title-badge">2</div>
+              Fee Breakup / ಶುಲ್ಕ ವಿವರ
+            </div>
+            <div class="card-sub" id="resultDocSummary"></div>
+          </div>
+
+          <div class="total-box">
+            <div class="total-label">Total Payable (Approx.) / ಅಂದಾಜು ಒಟ್ಟು</div>
+            <div class="total-value" id="totalAmount">
+              <span class="currency">₹</span>0
+            </div>
+            <div class="result-summary">
+              Includes <strong>Stamp Duty, Cess, Registration Fees, Scanning & Mutation</strong>.
+            </div>
+            <div class="result-consideration" id="resultConsideration">
+              Consideration / Basis: –
+            </div>
+            <div class="result-date" id="resultDate">
+              Date &amp; Time: –
+            </div>
+          </div>
+
+          <table class="breakup-table">
+            <thead>
+              <tr>
+                <th>Particulars</th>
+                <th class="text-right">Amount (₹)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Stamp Duty (ಸ್ಟಾಂಪ್ ಡ್ಯೂಟಿ)</td>
+                <td class="text-right" id="rowStamp">0</td>
+              </tr>
+              <tr>
+                <td>Cess (ಸೆಸ್)</td>
+                <td class="text-right" id="rowCess">0</td>
+              </tr>
+              <tr>
+                <td>Registration Fees (ನೋಂದಣಿ ಶುಲ್ಕ)</td>
+                <td class="text-right" id="rowFees">0</td>
+              </tr>
+              <tr>
+                <td>Scanning Charges (ಸ್ಕ್ಯಾನಿಂಗ್)</td>
+                <td class="text-right" id="rowScanning">0</td>
+              </tr>
+              <tr>
+                <td>Mutation / RTC Charges (ಮುಟೇಷನ್ / RTC)</td>
+                <td class="text-right" id="rowMutation">0</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="mini-cards">
+            <div class="mini-card">
+              <div class="mini-label">Doc Type</div>
+              <div class="mini-value" id="miniDocType">–</div>
+            </div>
+            <div class="mini-card">
+              <div class="mini-label">Category</div>
+              <div class="mini-value" id="miniCategory">–</div>
+            </div>
+            <div class="mini-card">
+              <div class="mini-label">Amount / Basis</div>
+              <div class="mini-value" id="miniBasis">–</div>
+            </div>
+            <div class="mini-card">
+              <div class="mini-label">Pages</div>
+              <div class="mini-value" id="miniPages">–</div>
+            </div>
+            <div class="mini-card">
+              <div class="mini-label">RTC / Mutations</div>
+              <div class="mini-value" id="miniRTCs">–</div>
+            </div>
+            <div class="mini-card">
+              <div class="mini-label">Heads / Executants</div>
+              <div class="mini-value" id="miniHeads">–</div>
+            </div>
+          </div>
+
+          <p class="note">
+            Rates used (as per your configuration):<br />
+            <strong>Sale Deed – Agriculture / RDPR</strong> – Stamp 5.15%, Cess 0.5%, Fees 2% on valuation.<br />
+            <strong>Sale Deed – Town Property</strong> – Stamp 5.10%, Cess 0.5%, Fees 2% on valuation.<br />
+            Boundary extras (valuation increase): Town 2-sided road +10%, Agri 1-sided road +25%, National
+            Highway +50%.<br />
+            <strong>DTD</strong> – 0.5% Stamp, 0.1% Fees<br />
+            <strong>Mortgage</strong> – 0.515% Stamp, 0.5% Fees<br />
+            <strong>Gift / Partition / Release</strong> – Fixed slabs based on Agriculture / RDPR / Town and
+            per-head / per-executant rules.<br /><br />
+            <strong>Disclaimer:</strong> Internal tool for Ravi Enterprises. Please confirm final payable
+            amounts with concerned Sub-Registrar office & latest GR / circular.
+          </p>
+        </section>
+      </div>
+
+      <footer>
+        <span>Ravi Enterprises – Sub-Registrar support utility.</span>
+        <span>To change rates: edit CONFIG in script.</span>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Rules Modal -->
+  <div class="rules-overlay" id="rulesOverlay">
+    <div class="rules-modal">
+      <div class="rules-header">
+        <div>
+          <div class="rules-title">Ravi Enterprises – Rate Chart / Rules</div>
+          <div class="rules-sub">
+            For internal reference. Please verify with latest Govt. notifications / circulars.
+          </div>
+        </div>
+        <button class="rules-close" type="button" id="btnCloseRules">✕</button>
+      </div>
+      <div id="rulesContent"></div>
+      <div class="rules-note">
+        Note: All percentage-based documents are calculated on the entered valuation / amount.
+        Fixed-slab documents are calculated as per category and heads / executants.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CONFIG = {
+      "Sale Deed": {
+        label: "Sale Deed",
+        calcType: "saleBySubtype",
+        // generic defaults (used only for display)
+        stampRate: 5.15,
+        cessRate: 0.5,
+        feesRate: 2,
+        scanningPerPage: 50,
+        mutationPerRTC: 35,
+        subtypes: {
+          "Agriculture Land": {
+            stampRate: 5.15,
+            cessRate: 0.5,
+            feesRate: 2
+          },
+          "RDPR": {
+            stampRate: 5.15,
+            cessRate: 0.5,
+            feesRate: 2
+          },
+          "Town Property": {
+            stampRate: 5.10,
+            cessRate: 0.5,
+            feesRate: 2
+          }
+        }
+      },
+      "Deposit of Title Deed (DTD)": {
+        label: "Deposit of Title Deed (DTD)",
+        calcType: "percent",
+        stampRate: 0.5,
+        cessRate: 0,
+        feesRate: 0.1,
+        scanningPerPage: 50,
+        mutationPerRTC: 0
+      },
+      "Mortgage Deed": {
+        label: "Mortgage Deed",
+        calcType: "percent",
+        stampRate: 0.515,
+        cessRate: 0,
+        feesRate: 0.5,
+        scanningPerPage: 50,
+        mutationPerRTC: 0
+      },
+      "Gift Deed": {
+        label: "Gift Deed",
+        calcType: "fixedBySubtype",
+        scanningPerPage: 50,
+        subtypes: {
+          "Agriculture Land": {
+            stamp: 1030,
+            cess: 100,
+            fees: 1000,
+            mutationPerRTC: 35
+          },
+          "RDPR": {
+            stamp: 1030,
+            cess: 100,
+            fees: 1000,
+            mutationPerRTC: 0
+          },
+          "Town Property": {
+            stamp: 3100,
+            cess: 300,
+            fees: 1000,
+            mutationPerRTC: 0
+          }
+        }
+      },
+      "Partition Deed": {
+        label: "Partition Deed",
+        calcType: "fixedPerHead",
+        scanningPerPage: 50,
+        subtypes: {
+          "Agriculture Land": {
+            stampPerHead: 1000,
+            feesPerHead: 300,
+            mutationPerRTC: 35
+          },
+          "RDPR": {
+            stampPerHead: 3000,
+            feesPerHead: 300,
+            mutationPerRTC: 0
+          },
+          "Town Property": {
+            stampPerHead: 5000,
+            feesPerHead: 300,
+            mutationPerRTC: 0
+          }
+        }
+      },
+      "Release Deed": {
+        label: "Release Deed",
+        calcType: "fixedPerExecutant",
+        scanningPerPage: 50,
+        subtypes: {
+          "Agriculture Land": {
+            stampPerExecutant: 1000,
+            fees: 1000,
+            mutationPerRTC: 35
+          },
+          "RDPR": {
+            stampPerExecutant: 1000,
+            fees: 1000,
+            mutationPerRTC: 0
+          },
+          "Town Property": {
+            stampPerExecutant: 3000,
+            fees: 1000,
+            mutationPerRTC: 0
+          }
+        }
+      }
+    };
+
+    const docTypeEl = document.getElementById("docType");
+    const subTypeGroupEl = document.getElementById("subTypeGroup");
+    const subTypeEl = document.getElementById("subType");
+    const amountGroupEl = document.getElementById("amountGroup");
+    const amountLabelEl = document.getElementById("amountLabel");
+    const amountEl = document.getElementById("amount");
+    const boundaryGroupEl = document.getElementById("boundaryGroup");
+    const boundaryTypeEl = document.getElementById("boundaryType");
+    const partyGroupEl = document.getElementById("partyGroup");
+    const partyLabelEl = document.getElementById("partyLabel");
+    const partyCountEl = document.getElementById("partyCount");
+    const pagesEl = document.getElementById("pages");
+    const rtcsEl = document.getElementById("rtcs");
+    const btnCalculate = document.getElementById("btnCalculate");
+    const btnClear = document.getElementById("btnClear");
+    const btnPrint = document.getElementById("btnPrint");
+    const btnRules = document.getElementById("btnRules");
+
+    const resultCardEl = document.getElementById("resultCard");
+    const resultDocSummaryEl = document.getElementById("resultDocSummary");
+    const totalAmountEl = document.getElementById("totalAmount");
+    const rowStampEl = document.getElementById("rowStamp");
+    const rowCessEl = document.getElementById("rowCess");
+    const rowFeesEl = document.getElementById("rowFees");
+    const rowScanningEl = document.getElementById("rowScanning");
+    const rowMutationEl = document.getElementById("rowMutation");
+    const resultConsiderationEl = document.getElementById("resultConsideration");
+    const resultDateEl = document.getElementById("resultDate");
+
+    const rateTextEl = document.getElementById("rateText");
+
+    const miniDocTypeEl = document.getElementById("miniDocType");
+    const miniCategoryEl = document.getElementById("miniCategory");
+    const miniBasisEl = document.getElementById("miniBasis");
+    const miniPagesEl = document.getElementById("miniPages");
+    const miniRTCsEl = document.getElementById("miniRTCs");
+    const miniHeadsEl = document.getElementById("miniHeads");
+
+    const rulesOverlay = document.getElementById("rulesOverlay");
+    const rulesContent = document.getElementById("rulesContent");
+    const btnCloseRules = document.getElementById("btnCloseRules");
+
+    function fmt(n) {
+      return n.toLocaleString("en-IN", { maximumFractionDigits: 0 });
+    }
+
+    function formatDateTime(d) {
+      const day = String(d.getDate()).padStart(2, "0");
+      const month = String(d.getMonth() + 1).padStart(2, "0");
+      const year = d.getFullYear();
+
+      let hours = d.getHours();
+      const minutes = String(d.getMinutes()).padStart(2, "0");
+      const ampm = hours >= 12 ? "PM" : "AM";
+      hours = hours % 12;
+      if (hours === 0) hours = 12;
+      const hStr = String(hours).padStart(2, "0");
+
+      return `${day}-${month}-${year}  ${hStr}:${minutes} ${ampm}`;
+    }
+
+    function updateRateStrip() {
+      const docType = docTypeEl.value;
+      const cfg = CONFIG[docType];
+      if (!cfg) return;
+
+      let text = `Selected: <strong>${cfg.label}</strong> – `;
+
+      if (cfg.calcType === "saleBySubtype") {
+        text =
+          "Selected: <strong>Sale Deed</strong> – Agri/RDPR: Stamp 5.15% + Cess 0.5% + Fees 2%; Town: Stamp 5.10% + Cess 0.5% + Fees 2%; Scanning ₹50/page, Mutation ₹35/RTC; Road/NH extra on valuation as per rules.";
+      } else if (cfg.calcType === "percent") {
+        text += `Stamp ${cfg.stampRate}%, `;
+        if (cfg.cessRate) text += `Cess ${cfg.cessRate}%, `;
+        text += `Fees ${cfg.feesRate}%, Scanning ₹${cfg.scanningPerPage}/page`;
+        if (cfg.mutationPerRTC) text += `, Mutation ₹${cfg.mutationPerRTC}/RTC.`;
+        else text += ".";
+      } else if (cfg.calcType === "fixedBySubtype") {
+        text +=
+          "Fixed stamp + cess + fees per category (Agriculture / RDPR / Town), Scanning ₹50/page.";
+      } else if (cfg.calcType === "fixedPerHead") {
+        text +=
+          "Stamp & fees per head (co-owner) based on category, plus scanning & mutation where applicable.";
+      } else if (cfg.calcType === "fixedPerExecutant") {
+        text +=
+          "Stamp per executant (releasor), fixed fees, with scanning & mutation as per category.";
+      }
+
+      rateTextEl.innerHTML = text;
+    }
+
+    function updateFormForDocType() {
+      const docType = docTypeEl.value;
+      const cfg = CONFIG[docType];
+
+      subTypeGroupEl.style.display = "none";
+      partyGroupEl.style.display = "none";
+      amountGroupEl.style.display = "none";
+      boundaryGroupEl.style.display = "none";
+      subTypeEl.innerHTML = "";
+      boundaryTypeEl.value = "none";
+
+      if (!cfg) return;
+
+      if (cfg.calcType === "saleBySubtype") {
+        // Sale deed special: category + valuation + boundary
+        amountGroupEl.style.display = "flex";
+        amountLabelEl.innerHTML =
+          'Valuation Amount (₹)<span class="label-sub">Guidance / consideration value</span>';
+        boundaryGroupEl.style.display = "flex";
+        subTypeGroupEl.style.display = "flex";
+        Object.keys(cfg.subtypes).forEach((k) => {
+          const opt = document.createElement("option");
+          opt.value = k;
+          opt.textContent = k;
+          subTypeEl.appendChild(opt);
+        });
+      } else if (cfg.calcType === "percent") {
+        amountGroupEl.style.display = "flex";
+        amountLabelEl.innerHTML =
+          'Consideration / Loan Amount (₹)<span class="label-sub">ಮಾರಾಟ / ಸಾಲ ಮೊತ್ತ</span>';
+      } else if (cfg.calcType === "fixedBySubtype") {
+        subTypeGroupEl.style.display = "flex";
+        Object.keys(cfg.subtypes).forEach((k) => {
+          const opt = document.createElement("option");
+          opt.value = k;
+          opt.textContent = k;
+          subTypeEl.appendChild(opt);
+        });
+      } else if (cfg.calcType === "fixedPerHead") {
+        subTypeGroupEl.style.display = "flex";
+        partyGroupEl.style.display = "flex";
+        partyLabelEl.textContent = "No. of co-owners / heads";
+        Object.keys(cfg.subtypes).forEach((k) => {
+          const opt = document.createElement("option");
+          opt.value = k;
+          opt.textContent = k;
+          subTypeEl.appendChild(opt);
+        });
+      } else if (cfg.calcType === "fixedPerExecutant") {
+        subTypeGroupEl.style.display = "flex";
+        partyGroupEl.style.display = "flex";
+        partyLabelEl.textContent = "No. of executants (releasors)";
+        Object.keys(cfg.subtypes).forEach((k) => {
+          const opt = document.createElement("option");
+          opt.value = k;
+          opt.textContent = k;
+          subTypeEl.appendChild(opt);
+        });
+      }
+
+      updateRateStrip();
+    }
+
+    function calculateFees() {
+      const docType = docTypeEl.value;
+      const cfg = CONFIG[docType];
+      if (!cfg) return;
+
+      const pages = Math.max(1, Number(pagesEl.value) || 1);
+      const rtcs = Math.max(0, Number(rtcsEl.value) || 0);
+
+      let stamp = 0;
+      let cess = 0;
+      let fees = 0;
+      let scanning = 0;
+      let mutation = 0;
+      let basisText = "Fixed slab as per rules";
+
+      if (cfg.calcType === "saleBySubtype") {
+        const category = subTypeEl.value;
+        const subCfg = cfg.subtypes[category];
+        if (!subCfg) {
+          alert("Please choose property category for Sale Deed.");
+          return;
+        }
+        const baseVal = Number(amountEl.value || 0);
+        if (!baseVal || baseVal <= 0) {
+          alert("Please enter a valid valuation amount for Sale Deed.");
+          amountEl.focus();
+          return;
+        }
+
+        const boundaryType = boundaryTypeEl.value;
+        let extraPercent = 0;
+        let extraNote = "";
+
+        if (boundaryType === "1side") {
+          if (category !== "Agriculture Land") {
+            alert("1-sided road extra (25%) applies only for Agriculture land. Extra not applied.");
+          } else {
+            extraPercent = 25;
+            extraNote = " (includes 25% extra for 1-sided road)";
+          }
+        } else if (boundaryType === "2side") {
+          if (category !== "Town Property") {
+            alert("2-sided road extra (10%) applies only for Town Property. Extra not applied.");
+          } else {
+            extraPercent = 10;
+            extraNote = " (includes 10% extra for 2-sided road)";
+          }
+        } else if (boundaryType === "nh") {
+          extraPercent = 50;
+          extraNote = " (includes 50% extra for National Highway boundary)";
+        }
+
+        const effectiveVal = Math.round(baseVal * (1 + extraPercent / 100));
+        const baseStr = fmt(Math.round(baseVal));
+        const effStr = fmt(effectiveVal);
+
+        stamp = (effectiveVal * (subCfg.stampRate || 0)) / 100;
+        cess = (effectiveVal * (subCfg.cessRate || 0)) / 100;
+        fees = (effectiveVal * (subCfg.feesRate || 0)) / 100;
+        scanning = pages * (cfg.scanningPerPage || 0);
+        mutation = rtcs * (cfg.mutationPerRTC || 0);
+
+        if (extraPercent > 0) {
+          basisText = `Base ₹${baseStr} + ${extraPercent}% = ₹${effStr}${extraNote}`;
+        } else {
+          basisText = "₹ " + baseStr;
+        }
+      } else if (cfg.calcType === "percent") {
+        const amount = Number(amountEl.value || 0);
+        if (!amount || amount <= 0) {
+          alert("Please enter a valid amount for " + cfg.label + ".");
+          amountEl.focus();
+          return;
+        }
+        stamp = (amount * (cfg.stampRate || 0)) / 100;
+        cess = (amount * (cfg.cessRate || 0)) / 100;
+        fees = (amount * (cfg.feesRate || 0)) / 100;
+        scanning = pages * (cfg.scanningPerPage || 0);
+        mutation = rtcs * (cfg.mutationPerRTC || 0);
+        basisText = "₹ " + fmt(amount);
+      } else if (cfg.calcType === "fixedBySubtype") {
+        const sub = cfg.subtypes[subTypeEl.value];
+        if (!sub) return;
+        stamp = sub.stamp || 0;
+        cess = sub.cess || 0;
+        fees = sub.fees || 0;
+        scanning = pages * (cfg.scanningPerPage || 0);
+        mutation = rtcs * (sub.mutationPerRTC || 0);
+      } else if (cfg.calcType === "fixedPerHead") {
+        const sub = cfg.subtypes[subTypeEl.value];
+        if (!sub) return;
+        const heads = Math.max(1, Number(partyCountEl.value) || 1);
+        stamp = (sub.stampPerHead || 0) * heads;
+        fees = (sub.feesPerHead || 0) * heads;
+        scanning = pages * (cfg.scanningPerPage || 0);
+        mutation = rtcs * (sub.mutationPerRTC || 0);
+        basisText = heads + " head(s)";
+      } else if (cfg.calcType === "fixedPerExecutant") {
+        const sub = cfg.subtypes[subTypeEl.value];
+        if (!sub) return;
+        const executants = Math.max(1, Number(partyCountEl.value) || 1);
+        stamp = (sub.stampPerExecutant || 0) * executants;
+        fees = sub.fees || 0;
+        scanning = pages * (cfg.scanningPerPage || 0);
+        mutation = rtcs * (sub.mutationPerRTC || 0);
+        basisText = executants + " executant(s)";
+      }
+
+      stamp = Math.round(stamp);
+      cess = Math.round(cess);
+      fees = Math.round(fees);
+      scanning = Math.round(scanning);
+      mutation = Math.round(mutation);
+
+      const total = stamp + cess + fees + scanning + mutation;
+
+      let summary = cfg.label;
+      let categoryText = "–";
+
+      if (subTypeGroupEl.style.display !== "none" && subTypeEl.value) {
+        summary += " – " + subTypeEl.value;
+        categoryText = subTypeEl.value;
+      }
+
+      resultDocSummaryEl.textContent = summary;
+
+      totalAmountEl.innerHTML = `<span class="currency">₹</span>${fmt(total)}`;
+      rowStampEl.textContent = fmt(stamp);
+      rowCessEl.textContent = fmt(cess);
+      rowFeesEl.textContent = fmt(fees);
+      rowScanningEl.textContent = fmt(scanning);
+      rowMutationEl.textContent = fmt(mutation);
+
+      resultConsiderationEl.textContent = "Consideration / Basis: " + basisText;
+
+      miniDocTypeEl.textContent = cfg.label;
+      miniCategoryEl.textContent = categoryText;
+      miniBasisEl.textContent = basisText;
+      miniPagesEl.textContent = pages.toString();
+      miniRTCsEl.textContent = rtcs.toString();
+      miniHeadsEl.textContent =
+        cfg.calcType === "percent" || cfg.calcType === "saleBySubtype"
+          ? "–"
+          : (Number(partyCountEl.value) || 1).toString();
+
+      const now = new Date();
+      resultDateEl.textContent = "Date & Time: " + formatDateTime(now);
+
+      resultCardEl.classList.add("visible");
+    }
+
+    function clearForm() {
+      amountEl.value = "";
+      partyCountEl.value = 1;
+      pagesEl.value = 1;
+      rtcsEl.value = 0;
+      boundaryTypeEl.value = "none";
+      resultCardEl.classList.remove("visible");
+      miniDocTypeEl.textContent = "–";
+      miniCategoryEl.textContent = "–";
+      miniBasisEl.textContent = "–";
+      miniPagesEl.textContent = "–";
+      miniRTCsEl.textContent = "–";
+      miniHeadsEl.textContent = "–";
+      resultConsiderationEl.textContent = "Consideration / Basis: –";
+      resultDateEl.textContent = "Date & Time: –";
+    }
+
+    function handlePrint() {
+      if (!resultCardEl.classList.contains("visible")) {
+        alert("Please calculate the result before printing.");
+        return;
+      }
+      window.print();
+    }
+
+    function buildRulesHtml() {
+      let html = "";
+
+      // Sale deed custom block
+      html += `<h3 class="rules-section-title">A. Sale Deed – Valuation based</h3>`;
+      html += `<table class="rules-table">
+        <thead>
+          <tr>
+            <th style="width:24%;">Category</th>
+            <th style="width:30%;">Stamp / Cess / Fees</th>
+            <th style="width:22%;">Scanning / Mutation</th>
+            <th>Valuation Extras</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Agriculture Land / RDPR</td>
+            <td>Stamp 5.15%, Cess 0.5%, Fees 2% on valuation</td>
+            <td>Scanning ₹50/page, Mutation ₹35/RTC</td>
+            <td>1-sided road (Agri): +25% on valuation; National Highway: +50%</td>
+          </tr>
+          <tr>
+            <td>Town Property</td>
+            <td>Stamp 5.10%, Cess 0.5%, Fees 2% on valuation</td>
+            <td>Scanning ₹50/page, Mutation ₹35/RTC</td>
+            <td>2-sided road: +10% on valuation; National Highway: +50%</td>
+          </tr>
+        </tbody>
+      </table>`;
+
+      // Other percentage-based
+      html += `<h3 class="rules-section-title">B. Other percentage-based documents</h3>`;
+      html += `<table class="rules-table">
+        <thead>
+          <tr>
+            <th style="width:22%;">Document</th>
+            <th style="width:30%;">Stamp / Cess / Fees</th>
+            <th style="width:24%;">Scanning</th>
+            <th>Mutation / RTC</th>
+          </tr>
+        </thead>
+        <tbody>`;
+
+      ["Deposit of Title Deed (DTD)", "Mortgage Deed"].forEach((key) => {
+        const cfg = CONFIG[key];
+        if (!cfg) return;
+        const stamp = cfg.stampRate ? cfg.stampRate + "%" : "-";
+        const cess = cfg.cessRate ? cfg.cessRate + "%" : "0%";
+        const fees = cfg.feesRate ? cfg.feesRate + "%" : "-";
+        const scan = cfg.scanningPerPage ? `₹${cfg.scanningPerPage}/page` : "-";
+        const mut = cfg.mutationPerRTC ? `₹${cfg.mutationPerRTC}/RTC` : "–";
+
+        html += `<tr>
+          <td>${cfg.label}</td>
+          <td>Stamp ${stamp}${cfg.cessRate ? ", Cess " + cess : ""}, Fees ${fees}</td>
+          <td>${scan}</td>
+          <td>${mut}</td>
+        </tr>`;
+      });
+
+      html += `</tbody></table>`;
+
+      // Gift Deed
+      const gift = CONFIG["Gift Deed"];
+      if (gift) {
+        html += `<h3 class="rules-section-title">C. Gift Deed – Fixed slab (per category)</h3>`;
+        html += `<table class="rules-table">
+          <thead>
+            <tr>
+              <th style="width:24%;">Category</th>
+              <th style="width:26%;">Stamp</th>
+              <th style="width:26%;">Cess / Fees</th>
+              <th>Scanning / Mutation</th>
+            </tr>
+          </thead>
+          <tbody>`;
+        Object.keys(gift.subtypes).forEach((k) => {
+          const s = gift.subtypes[k];
+          html += `<tr>
+            <td>${k}</td>
+            <td>₹${s.stamp}</td>
+            <td>Cess ₹${s.cess}, Fees ₹${s.fees}</td>
+            <td>Scanning ₹${gift.scanningPerPage}/page${
+              s.mutationPerRTC ? `, Mutation ₹${s.mutationPerRTC}/RTC` : ""
+            }</td>
+          </tr>`;
+        });
+        html += `</tbody></table>`;
+      }
+
+      // Partition
+      const part = CONFIG["Partition Deed"];
+      if (part) {
+        html += `<h3 class="rules-section-title">D. Partition Deed – Per head (co-owner)</h3>`;
+        html += `<table class="rules-table">
+          <thead>
+            <tr>
+              <th style="width:24%;">Category</th>
+              <th style="width:26%;">Stamp (per head)</th>
+              <th style="width:26%;">Fees (per head)</th>
+              <th>Scanning / Mutation</th>
+            </tr>
+          </thead>
+          <tbody>`;
+        Object.keys(part.subtypes).forEach((k) => {
+          const s = part.subtypes[k];
+          html += `<tr>
+            <td>${k}</td>
+            <td>₹${s.stampPerHead}</td>
+            <td>₹${s.feesPerHead}</td>
+            <td>Scanning ₹${part.scanningPerPage}/page${
+              s.mutationPerRTC ? `, Mutation ₹${s.mutationPerRTC}/RTC` : ""
+            }</td>
+          </tr>`;
+        });
+        html += `</tbody></table>`;
+      }
+
+      // Release
+      const rel = CONFIG["Release Deed"];
+      if (rel) {
+        html += `<h3 class="rules-section-title">E. Release Deed – Per executant (releasor)</h3>`;
+        html += `<table class="rules-table">
+          <thead>
+            <tr>
+              <th style="width:24%;">Category</th>
+              <th style="width:26%;">Stamp (per executant)</th>
+              <th style="width:26%;">Fees</th>
+              <th>Scanning / Mutation</th>
+            </tr>
+          </thead>
+          <tbody>`;
+        Object.keys(rel.subtypes).forEach((k) => {
+          const s = rel.subtypes[k];
+          html += `<tr>
+            <td>${k}</td>
+            <td>₹${s.stampPerExecutant}</td>
+            <td>₹${s.fees}</td>
+            <td>Scanning ₹${rel.scanningPerPage}/page${
+              s.mutationPerRTC ? `, Mutation ₹${s.mutationPerRTC}/RTC` : ""
+            }</td>
+          </tr>`;
+        });
+        html += `</tbody></table>`;
+      }
+
+      return html;
+    }
+
+    function openRules() {
+      rulesContent.innerHTML = buildRulesHtml();
+      rulesOverlay.classList.add("visible");
+    }
+
+    function closeRules() {
+      rulesOverlay.classList.remove("visible");
+    }
+
+    docTypeEl.addEventListener("change", () => {
+      updateFormForDocType();
+      clearForm();
+    });
+
+    btnCalculate.addEventListener("click", calculateFees);
+    btnClear.addEventListener("click", clearForm);
+    btnPrint.addEventListener("click", handlePrint);
+    btnRules.addEventListener("click", openRules);
+    btnCloseRules.addEventListener("click", closeRules);
+    rulesOverlay.addEventListener("click", (e) => {
+      if (e.target === rulesOverlay) closeRules();
+    });
+
+    document.addEventListener("DOMContentLoaded", () => {
+      updateFormForDocType();
+    });
+
+    document.addEventListener("contextmenu", function (e) {
+      e.preventDefault();
+    });
+
+    document.addEventListener("copy", function (e) {
+      e.preventDefault();
+    });
+    document.addEventListener("cut", function (e) {
+      e.preventDefault();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "F12" || e.keyCode === 123) {
+        e.preventDefault();
+        return false;
+      }
+
+      if (e.ctrlKey && e.shiftKey) {
+        const k = e.key.toUpperCase();
+        if (k === "I" || k === "J" || k === "C") {
+          e.preventDefault();
+          return false;
+        }
+      }
+
+      if (e.ctrlKey && (e.key === "u" || e.key === "U")) {
+        e.preventDefault();
+        return false;
+      }
+    });
+  </script>
+</body>
+</html>
